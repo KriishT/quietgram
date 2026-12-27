@@ -1,0 +1,44 @@
+name: Test and build Quietgram
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build:web && npm test
+      - name: Check generated script matches source
+        run: git diff --exit-code -- web/quietgram.user.js
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Native routing checks
+        run: |
+          mkdir -p /tmp/quietgram-rules
+          javac -d /tmp/quietgram-rules android/app/src/main/java/dev/quietgram/Rules.java tests/RulesTest.java
+          java -cp /tmp/quietgram-rules RulesTest
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - run: gradle -p android assembleDebug lintDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Quietgram-Android-test-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Quietgram-iPhone-script
+          path: web/quietgram.user.js
