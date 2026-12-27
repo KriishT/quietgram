@@ -5,7 +5,7 @@ public final class MainActivity extends Activity {
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable refresh=new Runnable(){public void run(){if(status!=null)status.setText((BlockerService.connected?"Accessibility connected":"Accessibility not connected")+"\nLast screen: "+BlockerService.lastSection+"\nExperimental detection — verify on your Instagram version.");handler.postDelayed(this,1000);}};
     public void onCreate(Bundle state){super.onCreate(state);prefs=getSharedPreferences("quietgram",0);
-        ScrollView scroll=new ScrollView(this);LinearLayout layout=new LinearLayout(this);layout.setOrientation(1);layout.setPadding(48,64,48,40);layout.setBackgroundColor(Color.rgb(241,247,243));scroll.addView(layout);setContentView(scroll);
+        ScrollView scroll=new ScrollView(this);LinearLayout layout=new LinearLayout(this);layout.setOrientation(LinearLayout.VERTICAL);layout.setPadding(48,64,48,40);layout.setBackgroundColor(Color.rgb(241,247,243));scroll.addView(layout);setContentView(scroll);
         TextView title=new TextView(this);title.setText("Quietgram");title.setTextSize(34);title.setTextColor(Color.rgb(24,65,51));layout.addView(title);
         text(layout,"Keep the conversation. Skip the scroll.\nAndroid native Instagram blocker · test version",17);
         status=text(layout,"",14);

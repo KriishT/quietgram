@@ -33,7 +33,7 @@ public final class BlockerService extends AccessibilityService {
         if(block)show(section);else hide();
     }
     private void show(String section){if(shield!=null)return;
-        LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setGravity(Gravity.CENTER);box.setPadding(48,64,48,48);box.setBackgroundColor(Color.rgb(17,45,37));
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setGravity(Gravity.CENTER);box.setPadding(48,64,48,48);box.setBackgroundColor(Color.rgb(17,45,37));
         TextView t=new TextView(this);t.setText("Quietgram\n\n"+(section.equals("unknown")?"Messages-only mode":"This section is blocked")+"\n\nTake the conversation back to your inbox.");t.setTextSize(24);t.setTextColor(Color.WHITE);t.setGravity(Gravity.CENTER);box.addView(t);
         addButton(box,"Go back",v->{hide();performGlobalAction(GLOBAL_ACTION_BACK);handler.postDelayed(inspectTask,700);});
         addButton(box,"Open messages",v->{hide();if(!clickInbox()){Intent i=new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.instagram.com/direct/inbox/"));i.setPackage("com.instagram.android");i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);try{startActivity(i);}catch(ActivityNotFoundException ex){performGlobalAction(GLOBAL_ACTION_BACK);}}handler.postDelayed(inspectTask,900);});
