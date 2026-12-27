@@ -4,7 +4,7 @@ This is a device-test prototype. Automated tests use synthetic Instagram-like el
 
 ## Your Android
 
-1. On GitHub, open Actions → latest successful **Test and build Quietgram** run → Artifacts → **Quietgram-Android-test-apk**. Sign in if necessary. Download and unzip. Alternatively use the APK attached in the delivery message if provided.
+1. Download the [Android APK](https://raw.githubusercontent.com/KriishT/quietgram/main/downloads/quietgram-0.1.0.apk) directly on your phone. Alternatively, on GitHub, open Actions → latest successful **Test and build Quietgram** run → Artifacts → **Quietgram-Android-test-apk**. Sign in if necessary. Download and unzip. Alternatively use the APK attached in the delivery message if provided.
 2. Open `app-debug.apk` on your Android phone. If asked, allow installation from the browser or file manager you used. Install Quietgram. You can revoke that install permission afterwards.
 3. Open Quietgram. Read the permission disclosure, tap **Enable accessibility service**, then select Quietgram under installed/downloaded accessibility apps and enable it.
 4. On some Android versions sideloaded accessibility services are restricted. If Android explicitly offers **Allow restricted settings** in Quietgram's App info menu, only use it after reviewing the code and trusting this build; return to Accessibility settings afterwards. If your device does not offer it, report the device model and Android version rather than bypassing another protection.

@@ -13,7 +13,7 @@ These are two clients with the same concept, not identical platform capabilities
 
 ## Downloads
 
-- Android test APK: open [Actions](https://github.com/KriishT/quietgram/actions), select the latest successful **Test and build Quietgram** run, then download **Quietgram-Android-test-apk** under Artifacts (GitHub sign-in may be required). Unzip to get `app-debug.apk`.
+- [Download Android test APK](https://raw.githubusercontent.com/KriishT/quietgram/main/downloads/quietgram-0.1.0.apk) (Android 8+). This test-signed package was built with official Android SDK tools; its checksum is in `downloads/SHA256SUMS`. For a CI-built alternative, open [Actions](https://github.com/KriishT/quietgram/actions), select the latest successful **Test and build Quietgram** run, then download **Quietgram-Android-test-apk** under Artifacts (GitHub sign-in may be required). Unzip to get `app-debug.apk`.
 - iPhone: [download the script](https://raw.githubusercontent.com/KriishT/quietgram/main/web/quietgram.user.js). If Safari displays text, use its Share menu to save it to Files, or use the repository file menu to download the raw file. Preserve the `.user.js` extension, not `.txt`.
 - [Step-by-step installation and tests](docs/TESTING.md)
 
@@ -35,7 +35,7 @@ Both clients default to **messages-only**. Turning that off enables individual c
 
 ## Development
 
-Requires Node 22+ for web tests, JDK 21, Android SDK platform 35/build-tools 35.0.0 and Gradle 8.13 for Android. Android Studio can import `android/`; allow it to use an installed Gradle 8.13 distribution if needed. No Gradle wrapper binary is bundled.
+Requires Node 22.22.2+ (or Node 24.15.0+) for web tests, JDK 21, Android SDK platform 35/build-tools 35.0.0 and Gradle 8.13 for Android. Android Studio can import `android/`; allow it to use an installed Gradle 8.13 distribution if needed. No Gradle wrapper binary is bundled.
 
 ```sh
 npm ci
@@ -47,6 +47,8 @@ java -cp /tmp/quietgram-rules RulesTest
 gradle -p android assembleDebug lintDebug
 ```
 
-The workflow builds a debug-signed APK for personal testing. CI debug keys can change between builds; an update may require uninstalling the previous version, which resets preferences. Keep production signing keys outside the public repository.
+For an SDK-only build without Gradle dependency downloads, run `python3 scripts/build-sdk.py` with JDK tools on PATH and ANDROID_HOME configured. It compiles, packages and verifies the APK with official SDK tools.
+
+The workflow builds a debug-signed APK for personal testing. The directly downloadable APK uses a separate test key, so switching between it and CI builds requires uninstalling first. CI debug keys can change between builds; an update may require uninstalling the previous version, which resets preferences. Keep production signing keys outside the public repository.
 
 Not affiliated with Instagram or Meta. MIT license.

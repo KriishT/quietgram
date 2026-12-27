@@ -29,6 +29,9 @@ jobs:
           javac -d /tmp/quietgram-rules android/app/src/main/java/dev/quietgram/Rules.java tests/RulesTest.java
           java -cp /tmp/quietgram-rules RulesTest
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
