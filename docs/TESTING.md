@@ -1,18 +1,20 @@
-# Install and test Quietgram 0.1.0
+# Install and test Quietgram Android 0.2.0 / Safari script
 
-This is a device-test prototype. Automated tests use synthetic Instagram-like elements and identifiers; they do not prove compatibility with current Instagram.
+This is a device-test prototype. Version 0.1.0 produced false blocks in chats in a physical-phone test. Version 0.2.0 changes classification, geometry checks and overlay lifecycle; those changes need a new device test. Automated tests use synthetic Instagram-like elements and identifiers and do not prove compatibility with current Instagram.
 
 ## Your Android
 
-1. Download the [Android APK](https://raw.githubusercontent.com/KriishT/quietgram/main/downloads/quietgram-0.1.0.apk) directly on your phone. Alternatively, on GitHub, open Actions → latest successful **Test and build Quietgram** run → Artifacts → **Quietgram-Android-test-apk**. Sign in if necessary. Download and unzip. Alternatively use the APK attached in the delivery message if provided.
-2. Open `app-debug.apk` on your Android phone. If asked, allow installation from the browser or file manager you used. Install Quietgram. You can revoke that install permission afterwards.
-3. Open Quietgram. Read the permission disclosure, tap **Enable accessibility service**, then select Quietgram under installed/downloaded accessibility apps and enable it.
+**Updating from 0.1.0:** disable its service and uninstall the old app before installing 0.2.0. The test signing certificate changed. This resets switches; you must enable accessibility again.
+
+1. Download the [Android APK](https://raw.githubusercontent.com/KriishT/quietgram/main/downloads/quietgram-0.2.0.apk) directly on your phone. Alternatively, on GitHub, open Actions → latest successful **Test and build Quietgram** run → Artifacts → **Quietgram-Android-test-apk**. Sign in if necessary. Download and unzip. Alternatively use the APK attached in the delivery message if provided.
+2. Open `quietgram-0.2.0.apk` (or `app-release.apk` from Actions) on your Android phone. If asked, allow installation from the browser or file manager you used. Install Quietgram. You can revoke that install permission afterwards.
+3. Open Quietgram. Read the permission disclosure, tap **Accessibility setup**, then select Quietgram under installed/downloaded accessibility apps and enable it.
 4. On some Android versions sideloaded accessibility services are restricted. If Android explicitly offers **Allow restricted settings** in Quietgram's App info menu, only use it after reviewing the code and trusting this build; return to Accessibility settings afterwards. If your device does not offer it, report the device model and Android version rather than bypassing another protection.
-5. Initially turn **Messages only OFF** and leave **Block Reels ON**. Open Instagram and first confirm normal DMs work. Open Reels: expect a Quietgram blocking screen. Tap **Go back** or **Open messages**.
+5. Initially turn **Messages only OFF** and leave **Reels ON** and turn Stories, Explore and Home feed OFF. Open Instagram and first confirm normal DMs work. Open Reels: expect a Quietgram blocking screen. Tap **Back to what I was doing** or **Open messages**.
 6. Test Stories separately. Then test messages-only mode. Reopen Quietgram to see **Last screen**, which reports only a section label, not message content.
 7. If DMs are blocked or a restricted section gets through, turn blocking off and report: phone model, Android version, Instagram version, app language, toggle settings, last screen label and exact action. Do not post private DMs/screenshots publicly.
 
-**Escape:** open Quietgram from your launcher and turn **Enable blocking OFF**, or disable its service in Android Settings. Quietgram does not prevent either action. Reboot may require verifying that the service remains enabled. Do not rely on Android's service switch alone: check the app's connected status.
+**Escape:** open Quietgram from your launcher and turn **Protection OFF**, or disable its service in Android Settings. Quietgram does not prevent either action. Reboot may require verifying that the service remains enabled. Do not rely on Android's service switch alone: check the app's connected status.
 
 ## Your friend's iPhone
 
@@ -30,7 +32,7 @@ No Mac, weekly signing, paid Apple account, continuous broadcast or custom iPhon
 
 **Escape:** turn **Enable filtering OFF** in the floating panel, or disable Quietgram in Userscripts/Safari Extensions. Clearing Instagram website data also resets local preferences and can sign you out.
 
-## Acceptance checklist — complete on physical phones
+## Acceptance checklist — repeat on Android 0.2.0
 
 | Check | Expected | Android | iPhone Safari |
 | --- | --- | --- | --- |
@@ -41,11 +43,13 @@ No Mac, weekly signing, paid Apple account, continuous broadcast or custom iPhon
 | Stories ON; messages-only OFF | Story viewer blocked through supported entry points | Not yet tested | Not yet tested |
 | Reels OFF; Stories ON | Reels accessible, Stories restricted | Not yet tested | Not yet tested |
 | Both ON | Both restricted | Not yet tested | Not yet tested |
-| Messages-only ON | Non-message sections restricted | Not yet tested | Not yet tested |
+| Messages-only ON | Recognized feeds restricted; chats/unknown layouts open | Not yet tested | Not yet tested |
 | Pause filtering | Restrictions removed | Not yet tested | Not yet tested |
 | Leave Instagram / Safari | Other apps unaffected | Not yet tested | Not yet tested |
 | Restart phone/browser | Verify service/script and preferences | Not yet tested | Not yet tested |
 | 15 minutes messaging | Note battery, heat, lag, false blocks | Not yet tested | Not yet tested |
+
+Android 0.2.0 deliberately leaves unknown layouts open. It may allow media when a visible chat container is also present, to avoid blocking conversations. If a block is missed, report the **Last screen** label and the exact path into that viewer. Do not assume all viewers are supported.
 
 Also test a Reel shared in a DM, a Story opened from a profile, direct links from another app, browser Back/Forward, modal viewers and different account states. Report each result rather than assuming a hidden tab means every entry point is blocked.
 

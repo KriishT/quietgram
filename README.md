@@ -2,7 +2,7 @@
 
 Keep Instagram conversations without the endless scroll. A free, local-first **experimental prototype** built for Android native Instagram and iPhone Safari.
 
-**Status:** Source implemented; automated routing/DOM tests exist. Real Instagram accounts and physical phones have not been validated. Android screen identifiers vary by Instagram version and language. Do not assume every toggle works until the device checklist passes.
+**Android 0.2.0:** fixes the 0.1.0 chat false-positive and overlay feedback paths, adds visibility/bounds checks, and refreshes the UI. It needs a new physical-phone test. Automated fixtures and builds do not establish compatibility with every Instagram version. The Safari script is unchanged. See [changes](docs/CHANGELOG.md) and [privacy/security review](docs/SECURITY.md).
 
 | Platform | What you use | What Quietgram does |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ These are two clients with the same concept, not identical platform capabilities
 
 ## Downloads
 
-- [Download Android test APK](https://raw.githubusercontent.com/KriishT/quietgram/main/downloads/quietgram-0.1.0.apk) (Android 8+). This test-signed package was built with official Android SDK tools; its checksum is in `downloads/SHA256SUMS`. For a CI-built alternative, open [Actions](https://github.com/KriishT/quietgram/actions), select the latest successful **Test and build Quietgram** run, then download **Quietgram-Android-test-apk** under Artifacts (GitHub sign-in may be required). Unzip to get `app-debug.apk`.
+- [Download Android test APK](https://raw.githubusercontent.com/KriishT/quietgram/main/downloads/quietgram-0.2.0.apk) (Android 8+). This non-debuggable, test-signed package is built by GitHub Actions; its checksum is in `downloads/SHA256SUMS`. For a CI-built alternative, open [Actions](https://github.com/KriishT/quietgram/actions), select the latest successful **Test and build Quietgram** run, then download **Quietgram-Android-test-apk** under Artifacts (GitHub sign-in may be required). Unzip to get `app-release.apk`.
 - iPhone: [download the script](https://raw.githubusercontent.com/KriishT/quietgram/main/web/quietgram.user.js). If Safari displays text, use its Share menu to save it to Files, or use the repository file menu to download the raw file. Preserve the `.user.js` extension, not `.txt`.
 - [Step-by-step installation and tests](docs/TESTING.md)
 
@@ -21,13 +21,13 @@ These are two clients with the same concept, not identical platform capabilities
 
 Both clients default to **messages-only**. Turning that off enables individual choices for Reels, Stories, Explore and home feed. Turning off filtering restores access. Preferences stay on the device; there is no account, sync or server.
 
-**Android:** go to Quietgram settings to change controls. Unrecognized screens are blocked in messages-only mode and allowed in individual-filter mode. The block screen provides Go back, Open messages and Settings. Open messages tries the visible inbox button, then an Instagram inbox link; compatibility needs device testing. The blocker does not remove Instagram buttons. A restricted screen may briefly appear.
+**Android:** go to Quietgram settings to change controls. Unrecognized or incomplete screens are left accessible in every mode. Messages-only restricts recognized feeds; it does not promise that every non-message screen is blocked. Known chats take priority over media previews. Blocking waits for a stable recognized layout. The block screen offers Back, Open messages, a five-minute pause and Settings. Open messages tries the visible inbox button, then an Instagram inbox link; compatibility needs device testing. The blocker does not remove Instagram buttons. A restricted screen may briefly appear.
 
 **iPhone:** use the floating **Quietgram · Settings** button on Instagram in Safari. Account/login/challenge routes are exempt so authentication can complete. In messages-only mode all non-account, non-DM routes are redirected to the inbox. Reels shared in DMs are also blocked when opened as a Reel page. Media already embedded inside a chat is not classified by this script. Separate filters hide known links and Story containers, but Instagram can expose other entry points. Blocking the feed means the entire home feed, not just recommendations.
 
 ## Privacy and limitations
 
-- Android declares **no Internet permission**. Screen structure is inspected transiently for Instagram only. No message text, screenshots, credentials or analytics are stored or transmitted. Android's accessibility permission itself is broad, so read the source before enabling it.
+- Android declares **no Internet permission**. Screen structure is inspected transiently for Instagram only. The detector does not read message text or content descriptions. No messages, screenshots, credentials or analytics are stored or transmitted. Only six on/off preferences are saved. Android's accessibility permission itself is broad, so read the source before enabling it.
 - Safari script runs only on `instagram.com`; settings use that origin's local storage. No remote scripts, external API calls, or tracking are included. Instagram continues handling its own account and website data. The extension can technically access webpage content; grant website access only to Instagram.
 - This is a voluntary barrier. You can disable it, uninstall it, or use another browser/client. Safari filtering does not apply to the official iPhone Instagram app or automatically to standalone Home Screen web apps.
 - Native Android detection uses experimental resource-ID/selected-navigation patterns. Different versions, languages, Instagram Lite and cloned apps may behave differently. No claim of guaranteed blocking, battery impact, or store approval.
@@ -42,13 +42,13 @@ npm ci
 npm run build:web
 npm test
 mkdir -p /tmp/quietgram-rules
-javac -d /tmp/quietgram-rules android/app/src/main/java/dev/quietgram/Rules.java tests/RulesTest.java
+javac -d /tmp/quietgram-rules android/app/src/main/java/dev/quietgram/Rules.java android/app/src/main/java/dev/quietgram/BlockingGate.java tests/RulesTest.java
 java -cp /tmp/quietgram-rules RulesTest
-gradle -p android assembleDebug lintDebug
+gradle -p android assembleRelease lintRelease
 ```
 
 For an SDK-only build without Gradle dependency downloads, run `python3 scripts/build-sdk.py` with JDK tools on PATH and ANDROID_HOME configured. It compiles, packages and verifies the APK with official SDK tools.
 
-The workflow builds a debug-signed APK for personal testing. The directly downloadable APK uses a separate test key, so switching between it and CI builds requires uninstalling first. CI debug keys can change between builds; an update may require uninstalling the previous version, which resets preferences. Keep production signing keys outside the public repository.
+The workflow builds a non-debuggable release variant signed with a development/test key, for personal testing. **Uninstall 0.1.0 before installing 0.2.0** because the signing certificate changed; this resets preferences and requires enabling accessibility again. CI test keys can change between builds, so future test updates may also require reinstalling. Keep production signing keys outside the public repository.
 
 Not affiliated with Instagram or Meta. MIT license.
