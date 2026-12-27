@@ -3,11 +3,13 @@
 Requires JDK 21, ANDROID_HOME, platform 35, build-tools 35.0.0.
 Uses the standard Android debug keystore outside the repository.
 """
-import os, pathlib, subprocess, xml.etree.ElementTree as ET, zipfile
+import os, pathlib, subprocess, xml.etree.ElementTree as ET, zipfile, shutil
 root=pathlib.Path(__file__).resolve().parents[1]
 sdk=pathlib.Path(os.environ.get('ANDROID_HOME') or os.environ['ANDROID_SDK_ROOT'])
 bt=sdk/'build-tools/35.0.0'; platform=sdk/'platforms/android-35/android.jar'
-out=root/'android/app/build/sdk';out.mkdir(parents=True,exist_ok=True)
+out=root/'android/app/build/sdk'
+if out.exists(): shutil.rmtree(out)
+out.mkdir(parents=True,exist_ok=True)
 classes=out/'classes';classes.mkdir(exist_ok=True)
 source=root/'android/app/src/main'
 def run(*args): subprocess.run([str(x) for x in args],check=True)
@@ -20,7 +22,7 @@ run(bt/'aapt2','link','-o',out/'base.apk','--manifest',out/'AndroidManifest.xml'
 run(bt/'d8','--lib',platform,'--min-api','26','--output',out,*sorted(classes.rglob('*.class')))
 with zipfile.ZipFile(out/'base.apk','a',compression=zipfile.ZIP_DEFLATED) as z:z.write(out/'classes.dex','classes.dex')
 run(bt/'zipalign','-f','4',out/'base.apk',out/'aligned.apk')
-key=pathlib.Path.home()/'.android/debug.keystore';key.parent.mkdir(exist_ok=True)
+key=pathlib.Path(os.environ.get('QUIETGRAM_TEST_KEYSTORE',str(pathlib.Path.home()/'.android/quietgram-debug.keystore')));key.parent.mkdir(parents=True,exist_ok=True)
 if not key.exists():run('keytool','-genkeypair','-noprompt','-keystore',key,'-storepass','android','-keypass','android','-alias','androiddebugkey','-dname','CN=Quietgram Test Build','-keyalg','RSA','-keysize','2048','-validity','10000')
 run(bt/'apksigner','sign','--ks',key,'--ks-pass','pass:android','--out',out/'quietgram.apk',out/'aligned.apk')
 run(bt/'apksigner','verify','--verbose',out/'quietgram.apk')

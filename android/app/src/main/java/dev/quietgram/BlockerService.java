@@ -16,7 +16,7 @@ public final class BlockerService extends AccessibilityService {
         handler.removeCallbacks(inspectTask);handler.postDelayed(inspectTask,150);
     }
     private AccessibilityNodeInfo instagramRoot(){
-        for(AccessibilityWindowInfo window:getWindows()){if(window.getType()!=AccessibilityWindowInfo.TYPE_APPLICATION)continue;AccessibilityNodeInfo root=window.getRoot();if(root!=null && "com.instagram.android".contentEquals(root.getPackageName()))return root;}
+        for(AccessibilityWindowInfo window:getWindows()){if(window.getType()!=AccessibilityWindowInfo.TYPE_APPLICATION || (!window.isActive() && !window.isFocused()))continue;AccessibilityNodeInfo root=window.getRoot();if(root!=null && "com.instagram.android".contentEquals(root.getPackageName()))return root;}
         AccessibilityNodeInfo root=getRootInActiveWindow();return root!=null && "com.instagram.android".contentEquals(root.getPackageName())?root:null;
     }
     private void inspect(){
