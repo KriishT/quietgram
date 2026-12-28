@@ -15,6 +15,8 @@ The Android page and Safari floating settings panel show current allowance, extr
 3. When the countdown finishes, type the newly generated seven-word phrase and three-digit number exactly.
 4. Receive five minutes of use for that section only. An incorrect answer or an early submission does not grant time or consume a break.
 
+Use **Cancel current break request** to abandon a request; a new request starts a fresh five-minute wait. **Cancel tomorrow's changes** removes queued weakening/increases without changing current settings or refunding time.
+
 You cannot stack breaks or request a different break while earned time remains. Successful grants count toward the daily cap. Unused daily/extra time and unfinished requests expire at the local daily reset; counters reset and pending changes apply. Requests made just before midnight may therefore expire before their five-minute wait finishes.
 
 ## What time means

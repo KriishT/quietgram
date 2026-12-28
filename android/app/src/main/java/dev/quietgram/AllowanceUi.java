@@ -38,6 +38,8 @@ final class AllowanceUi {
             }catch(IllegalArgumentException ex){Toast.makeText(a,"Enter 0–1440 minutes and 0–12 breaks.",Toast.LENGTH_LONG).show();}
         }));
         card.addView(Ui.button(a,"Request or continue an extra break",false,v->chooseBreak(a)));
+        card.addView(Ui.button(a,"Cancel current break request",false,v->{store.cancelRequest();refresh(card);}));
+        card.addView(Ui.button(a,"Cancel tomorrow's changes",false,v->{store.cancelPending();refresh(card);}));
         Ui.gap(card,8);card.addView(Ui.text(a,"DMs do not count. Extra breaks require a five-minute wait and a typing challenge, and unlock only the chosen section. Loosening a restriction takes effect tomorrow.",12,Ui.MUTED,false));
         return card;
     }

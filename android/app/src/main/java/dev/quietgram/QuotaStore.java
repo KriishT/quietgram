@@ -85,5 +85,7 @@ final class QuotaStore {
         text.append(100+r.nextInt(900));
         String error=policy.request(section,System.currentTimeMillis(),text.toString()); save(); return error;
     }
+    synchronized void cancelRequest() { refresh(); policy.cancel(); save(); }
+    synchronized void cancelPending() { refresh(); policy.cancelPending(); save(); }
     synchronized String grant(String answer) { refresh(); String e=policy.grant(answer,System.currentTimeMillis()); save(); return e; }
 }

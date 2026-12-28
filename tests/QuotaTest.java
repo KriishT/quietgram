@@ -13,6 +13,8 @@ public class QuotaTest {
   q=fresh();q.configure(10,2);q.charge("reels",120000);q.configure(1,0);eq(q.remaining(),0L);eq(q.cap,0);q.setFilter("enabled",false);q.setFilter("enabled",true);eq(q.pendingFilters.size(),0);eq(q.pendingDay,"");
   q=fresh();q.configure(1,2);q.charge("reels",60000);q.request("stories",0,phrase);q.roll("2026-12-26");eq(q.usedMs,60000L);q.roll("2026-12-28");eq(q.requestSection,"");eq(q.usedMs,0L);eq(q.extrasUsed,0);
   for(int m:new int[]{-1,1441}){boolean threw=false;try{q.configure(m,0);}catch(IllegalArgumentException e){threw=true;}ok(threw);}
+  q=fresh();q.configure(1,2);q.charge("reels",1000);q.configure(10,3);q.setFilter("reels",false);q.cancelPending();eq(q.pendingDay,"");eq(q.pendingFilters.size(),0);eq(q.minutes,1);eq(q.usedMs,1000L);
+  q.configure(0,2);eq(q.request("reels",1000,phrase),"");eq(q.readyAt,301000L);q.cancel();eq(q.readyAt,0L);eq(q.extrasUsed,0);eq(q.request("stories",10000,phrase),"");eq(q.readyAt,310000L);
   System.out.println(checks+" allowance/wait/configuration assertions passed.");
  }
 }

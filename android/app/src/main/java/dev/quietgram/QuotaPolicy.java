@@ -74,5 +74,6 @@ public final class QuotaPolicy {
         if (!answer.trim().replaceAll("\\s+", " ").equals(phrase)) return "Type the sentence exactly as shown.";
         bonusSection = requestSection; bonusMs = BREAK_MS; extrasUsed++; cancel(); return "";
     }
+    public void cancelPending() { pendingMinutes=-1; pendingCap=-1; pendingFilters.clear(); pendingDay=""; }
     public void cancel() { requestSection = ""; phrase = ""; readyAt = 0; }
 }
