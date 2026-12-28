@@ -1,3 +1,13 @@
+# Android and Safari 0.3.0
+
+- Daily combined allowance, default zero minutes, with one-time immediate initial setup.
+- Extra-break cap (default two per day), adjustable from zero to twelve.
+- Five-minute persisted wait plus a generated typing challenge; a successful grant yields five minutes for the chosen section only.
+- Daily usage/extra counters persist locally and reset on a forward local calendar day; no message or navigation history is kept.
+- Later allowance/cap increases and weaker filters take effect tomorrow; reductions and stronger restrictions apply now.
+- Removed the instant five-minute pause and chat-recovery global unlock.
+- Added pure Java/JavaScript policy and DOM tests. Physical-device usage sampling remains approximate and recognition-dependent.
+
 # Android 0.2.0
 
 - Unknown, incomplete and changing accessibility layouts no longer trigger messages-only blocking.

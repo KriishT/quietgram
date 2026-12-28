@@ -26,8 +26,9 @@ jobs:
       - name: Native routing checks
         run: |
           mkdir -p /tmp/quietgram-rules
-          javac -d /tmp/quietgram-rules android/app/src/main/java/dev/quietgram/Rules.java android/app/src/main/java/dev/quietgram/BlockingGate.java tests/RulesTest.java
+          javac -d /tmp/quietgram-rules android/app/src/main/java/dev/quietgram/Rules.java android/app/src/main/java/dev/quietgram/BlockingGate.java android/app/src/main/java/dev/quietgram/QuotaPolicy.java tests/RulesTest.java tests/QuotaTest.java
           java -cp /tmp/quietgram-rules RulesTest
+          java -cp /tmp/quietgram-rules QuotaTest
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools

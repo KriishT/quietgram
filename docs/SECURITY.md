@@ -1,12 +1,12 @@
-# Quietgram privacy and security review — Android 0.2.0
+# Quietgram privacy and security review — Android 0.3.0
 
 This is a focused source/manifest review with automated regression checks. It is not an independent penetration test, proof of exploit resistance, or a guarantee that a device cannot be compromised.
 
 ## What Android Quietgram processes
 
-The accessibility detector inspects Instagram resource identifiers, selected navigation state, visibility, bounds and foreground package identity. Those values are used transiently in memory to decide whether a recognized feed is open. It does not call `AccessibilityNodeInfo.getText()` or `getContentDescription()`, take screenshots, access camera/microphone/location/contacts/files, or read Instagram credentials. The currently classified section label and temporary pause deadline stay in process memory only.
+The accessibility detector inspects Instagram resource identifiers, selected navigation state, visibility, bounds and foreground package identity. Those values are used transiently in memory to decide whether a recognized feed is open. It does not call `AccessibilityNodeInfo.getText()` or `getContentDescription()`, take screenshots, access camera/microphone/location/contacts/files, or read Instagram credentials. The currently classified section label stays in process memory only. Allowance accounting is described below.
 
-Only six on/off preferences are stored in the app's private SharedPreferences. There is no message history, screen history, statistics database, diagnostics dump, analytics SDK, account, remote configuration or backend. Uninstall clears the preferences; pause state and the last section disappear when the process ends.
+Private SharedPreferences now hold settings, the current local date, today's aggregate use, extra-break count/remaining credit, the active challenge/deadline, and queued next-day changes. Typed challenge answers are not stored. There is no message history, screen history, statistics database, diagnostics dump, analytics SDK, account, remote configuration or backend. Uninstall clears local settings/accounting; the last section label disappears when the process ends.
 
 ## Network and sharing
 
@@ -30,11 +30,13 @@ The APK is signed with a development/test certificate. It is for personal testin
 
 ## iPhone Safari version
 
-The separate Safari script requires website access through Userscripts. It can therefore access page content in principle. The reviewed script only stores its configuration in Instagram-origin localStorage, modifies page elements, and redirects to fixed Instagram inbox paths. It contains no fetch, XMLHttpRequest, WebSocket, beacon, external executable imports, or upload code. Safari/Instagram themselves still use the network; the extension's capability must not be described as having no network access. Instagram-origin settings are readable/editable by that website and are not a secure storage location for secrets; no secrets are stored there.
+The separate Safari script requires website access through Userscripts. It can therefore access page content in principle. The reviewed script stores configuration, daily accounting, the active challenge and queued changes in Instagram-origin localStorage, modifies page elements, and redirects to fixed Instagram inbox paths. It contains no fetch, XMLHttpRequest, WebSocket, beacon, external executable imports, or upload code. Safari/Instagram themselves still use the network; the extension's capability must not be described as having no network access. Instagram-origin settings are readable/editable by that website and are not a secure storage location for secrets; no secrets are stored there.
 
 ## What is not promised
 
 - "Unhackable" or safe against a compromised/rooted device, malicious OS, modified APK or hostile future update.
 - Tamper-proof blocking. The owner can disable/uninstall it.
 - Perfect recognition of every Instagram release or every modal/embedded media viewer.
-- Real-device validation of the 0.2.0 changes until the user's test completes.
+- Real-device validation of the 0.3.0 changes until the user's test completes.
+
+Daily counters and wait deadlines rely on local storage and the device clock, not a trusted server. Data/clock resets can bypass this voluntary tool. See ALLOWANCE.md for exact retention and timing behavior.

@@ -26,7 +26,7 @@ public final class BlockerService extends AccessibilityService {
     public static volatile boolean connected;
     public static volatile String lastSection = "Not inspected yet";
     private static BlockerService instance;
-    private static long pausedUntil;
+    private QuotaStore quota;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final BlockingGate gate = new BlockingGate();
     private WindowManager manager;
@@ -36,25 +36,15 @@ public final class BlockerService extends AccessibilityService {
     private SharedPreferences prefs;
     private final Runnable inspectTask = () -> { queued = false; inspect(); };
     private final SharedPreferences.OnSharedPreferenceChangeListener changed = (p, key) -> {
+        if (key.equals("quota.v1")) return;
         hide();
-        gate.dismiss(SystemClock.elapsedRealtime());
+        gate.resetCandidate();
         schedule(200);
     };
 
-    public static boolean temporarilyPaused() { return SystemClock.elapsedRealtime() < pausedUntil; }
-    public static long pauseSecondsRemaining() { return Math.max(0, (pausedUntil - SystemClock.elapsedRealtime() + 999) / 1000); }
-    public static void pauseForFiveMinutes() {
-        pausedUntil = SystemClock.elapsedRealtime() + 300_000;
-        if (instance != null) { instance.hide(); instance.gate.resetCandidate(); instance.schedule(300_000); }
-    }
-    public static void resumeProtection() {
-        pausedUntil = 0;
+    public static void budgetChanged() {
         if (instance != null) {
-            instance.hide();
-            instance.gate.dismiss(SystemClock.elapsedRealtime());
-            instance.handler.removeCallbacks(instance.inspectTask);
-            instance.queued = false;
-            instance.schedule(200);
+            instance.hide(); instance.gate.resetCandidate(); instance.schedule(100);
         }
     }
 
@@ -63,6 +53,7 @@ public final class BlockerService extends AccessibilityService {
         connected = true;
         manager = (WindowManager) getSystemService(WINDOW_SERVICE);
         prefs = getSharedPreferences("quietgram", MODE_PRIVATE);
+        quota = QuotaStore.get(this);
         prefs.registerOnSharedPreferenceChangeListener(changed);
         schedule(200);
     }
@@ -103,17 +94,17 @@ public final class BlockerService extends AccessibilityService {
     }
 
     private void inspect() {
-        if (prefs == null || !prefs.getBoolean("enabled", true)) { hide(); gate.resetCandidate(); return; }
-        if (temporarilyPaused()) {
-            hide(); gate.resetCandidate();
-            schedule(Math.max(1, pausedUntil - SystemClock.elapsedRealtime()));
-            return;
+        if (prefs == null) return;
+        quota.state();
+        if (!prefs.getBoolean("enabled", true) || !((android.os.PowerManager)getSystemService(POWER_SERVICE)).isInteractive()) {
+            quota.stop(); hide(); gate.resetCandidate(); return;
         }
         AccessibilityNodeInfo root;
         try { root = instagramRoot(); }
-        catch (RuntimeException ex) { hide(); gate.resetCandidate(); lastSection = "Layout unavailable — left open"; return; }
-        if (root == null) { hide(); gate.resetCandidate(); return; }
+        catch (RuntimeException ex) { quota.stop(); hide(); gate.resetCandidate(); lastSection = "Layout unavailable — left open"; return; }
+        if (root == null) { quota.stop(); hide(); gate.resetCandidate(); return; }
         if (shield != null) {
+            quota.stop();
             // The shield changes accessibility visibility. Do not reclassify the occluded app,
             // remove the shield, and immediately create it again in a feedback loop.
             schedule(450);
@@ -151,12 +142,14 @@ public final class BlockerService extends AccessibilityService {
             }
         } catch (RuntimeException ex) {
             gate.resetCandidate();
+            quota.stop();
             lastSection = "Changing layout — left open";
             return;
         }
         // Never decide from a truncated tree: a DM marker could be in the unvisited portion.
         if (!queue.isEmpty()) {
             gate.resetCandidate();
+            quota.stop();
             lastSection = "Incomplete layout — left open";
             return;
         }
@@ -165,6 +158,8 @@ public final class BlockerService extends AccessibilityService {
         boolean blocked = Rules.blocked(section, true, prefs.getBoolean("messagesOnly", true),
                 prefs.getBoolean("reels", true), prefs.getBoolean("stories", true),
                 prefs.getBoolean("explore", true), prefs.getBoolean("feed", true));
+        boolean available = quota.track(section, blocked);
+        if (blocked && available) { gate.resetCandidate(); schedule(450); return; }
         if (gate.observe(section, blocked, SystemClock.elapsedRealtime())) show(section);
         else if (blocked) schedule(BlockingGate.STABLE_MS + 30);
     }
@@ -185,7 +180,7 @@ public final class BlockerService extends AccessibilityService {
         title.setGravity(Gravity.CENTER);
         page.addView(title);
         Ui.gap(page, 14);
-        TextView explanation = Ui.text(this, sectionTitle(section) + " is paused by your settings.\nYour conversations are still yours to keep.", 15, Ui.MUTED, false);
+        TextView explanation = Ui.text(this, sectionTitle(section) + " needs an allowance or an earned break.\nYour messages remain available.", 15, Ui.MUTED, false);
         explanation.setGravity(Gravity.CENTER);
         page.addView(explanation);
         Ui.gap(page, 22);
@@ -205,7 +200,13 @@ public final class BlockerService extends AccessibilityService {
             }
             schedule(BlockingGate.RETURN_GRACE_MS + 100);
         }));
-        page.addView(Ui.button(this, "This is a chat · pause for 5 minutes", false, v -> pauseForFiveMinutes()));
+        page.addView(Ui.button(this, "Request 5 more minutes", false, v -> {
+            hide();
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.putExtra("breakSection", section);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        }));
         page.addView(Ui.button(this, "Change my boundaries", false, v -> {
             dismissShield();
             Intent intent = new Intent(this, MainActivity.class);
@@ -213,7 +214,7 @@ public final class BlockerService extends AccessibilityService {
             startActivity(intent);
         }));
         Ui.gap(page, 18);
-        TextView note = Ui.text(this, "Detected: " + section + " · Nothing recorded", 12, Ui.MUTED, false);
+        TextView note = Ui.text(this, "Detected: " + section + " · Usage totals stay on this phone", 12, Ui.MUTED, false);
         note.setGravity(Gravity.CENTER);
         page.addView(note);
         scroll.addView(page);
@@ -251,18 +252,18 @@ public final class BlockerService extends AccessibilityService {
         return false;
     }
 
-    private void dismissShield() { hide(); gate.dismiss(SystemClock.elapsedRealtime()); }
+    private void dismissShield() { hide(); gate.resetCandidate(); }
     private void hide() {
         if (shield == null) return;
         try { manager.removeView(shield); }
         catch (RuntimeException ignored) { /* The OS may already have removed this window. */ }
         shield = null;
     }
-    @Override public void onInterrupt() { hide(); gate.resetCandidate(); }
+    @Override public void onInterrupt() { if (quota != null) quota.stop(); hide(); gate.resetCandidate(); }
     @Override public void onDestroy() {
         connected = false;
         instance = null;
-        pausedUntil = 0;
+        if (quota != null) quota.stop();
         handler.removeCallbacksAndMessages(null);
         queued = false;
         hide();

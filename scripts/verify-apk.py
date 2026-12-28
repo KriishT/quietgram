@@ -11,6 +11,6 @@ badging = dump('badging')
 assert 'uses-permission:' not in permissions, permissions
 assert 'application-debuggable' not in badging, badging
 assert "name='dev.quietgram'" in badging
-assert "versionName='0.2.0'" in badging
+assert "versionName='0.3.0'" in badging
 print('Packaged APK: no requested runtime/normal permissions; not debuggable; expected package and version.')
 print(permissions.strip())
